@@ -1,6 +1,10 @@
 // Practica integradora - Elementos Programables
 // Sistema de monitoreo multitarea con FreeRTOS: Scheduling, Mutex y semaforo binario
-// Angel Rugerio Jiménez #201720
+// Equipo Chapatas, grupo B:
+//   Angel Rugerio Jiménez #201720
+//   Axel García Arellano #201251
+//   Yohualli Ollin Luna Reyes #189670
+//   Diego Navarro Sánchez #202497
 // 22/11/26
 
 #include <stdio.h>
@@ -46,8 +50,9 @@
 #define USAR_MUTEX 1
 
 // Pausa entre las lineas del reporte de Task 4. En 0 para el funcionamiento
-// normal; con 100 ms se agranda la ventana en la que otra tarea puede
-// intercalar sus mensajes y la mezcla se vuelve visible.
+// normal; con 300 ms el reporte dura 1.2 s y le caen encima las activaciones
+// de Task 1 (a los 500 ms) y de Task 1 y Task 2 (a los 1000 ms), asi que la
+// mezcla se vuelve visible. Con 100 ms termina antes y nunca se mezcla.
 #define PAUSA_ENTRE_LINEAS_MS 0
 
 // ---------------------------------------------------------------------------
@@ -300,25 +305,43 @@ static void tarea_diagnostico(void *pvParameters) {
 }
 
 // ---------------------------------------------------------------------------
-// main
+// Desborde de pila
 // ---------------------------------------------------------------------------
 
-int main(void) {
-    stdio_init_all();
+// Con configCHECK_FOR_STACK_OVERFLOW = 2, el kernel revisa en cada cambio de
+// contexto que la tarea que sale no se haya pasado de su pila y, si se paso,
+// llama a esta funcion. No imprime nada porque la memoria ya puede estar
+// corrupta: detiene todo y deja el LED encendido fijo como senal de falla.
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName) {
+    (void)xTask;
+    (void)pcTaskName;
+    taskDISABLE_INTERRUPTS();
+    gpio_put(LED_PIN, 1);
+    while (true) { tight_loop_contents(); }
+}
 
-    // Espera hasta 5 s a que se abra el monitor serial; si no, el encabezado
-    // se imprime antes de que la PC abra el puerto y se pierde
-    for (int i = 0; i < 50 && !stdio_usb_connected(); i++) {
-        sleep_ms(100);
+// ---------------------------------------------------------------------------
+// Arranque
+// ---------------------------------------------------------------------------
+
+// Antes de vTaskStartScheduler(), FreeRTOS deja enmascaradas las
+// interrupciones desde que se usa el kernel por primera vez (el SDK ya lo usa
+// antes de main). Sin interrupciones el USB no se puede conectar, asi que
+// esperar el monitor serial dentro de main() no sirve: el encabezado se
+// imprimia sin nadie escuchando. Por eso la espera, el encabezado y la
+// creacion de objetos y tareas se hacen en esta tarea, ya con el scheduler
+// corriendo. Tiene la prioridad mas alta, asi que las cuatro tareas que crea
+// no corren hasta que ella termina y se borra.
+#define PRIO_ARRANQUE    (configMAX_PRIORITIES - 1)
+#define ESPERA_SERIAL_MS 10000
+
+static void tarea_arranque(void *param) {
+    (void)param;
+
+    // Espera hasta 10 s a que se abra el monitor serial
+    for (int i = 0; i < ESPERA_SERIAL_MS / 100 && !stdio_usb_connected(); i++) {
+        vTaskDelay(pdMS_TO_TICKS(100));
     }
-
-    gpio_init(LED_PIN);
-    gpio_set_dir(LED_PIN, GPIO_OUT);
-    gpio_put(LED_PIN, 0);
-
-    gpio_init(BUTTON_PIN);
-    gpio_set_dir(BUTTON_PIN, GPIO_IN);
-    gpio_pull_up(BUTTON_PIN);
 
     printf("\n=== Monitoreo multitarea con FreeRTOS %s ===\n", tskKERNEL_VERSION_NUMBER);
     printf("Tick rate: %u Hz | prioridades 0..%u | LED GP%d | boton GP%d\n",
@@ -357,12 +380,34 @@ int main(void) {
     if (mutex_serial == NULL || mutex_datos == NULL || sem_evento == NULL ||
         ok1 != pdPASS || ok2 != pdPASS || ok3 != pdPASS || ok4 != pdPASS) {
         printf("ERROR: no hay heap suficiente (configTOTAL_HEAP_SIZE).\n");
+        vTaskSuspendAll();   // detiene todo: el sistema quedo incompleto
         while (true) { tight_loop_contents(); }
     }
 
-    printf("Iniciando scheduler...\n\n");
+    printf("Iniciando tareas...\n\n");
+    vTaskDelete(NULL);   // al borrarse, el scheduler pasa a las cuatro tareas
+}
+
+// ---------------------------------------------------------------------------
+// main
+// ---------------------------------------------------------------------------
+
+int main(void) {
+    stdio_init_all();
+
+    gpio_init(LED_PIN);
+    gpio_set_dir(LED_PIN, GPIO_OUT);
+    gpio_put(LED_PIN, 0);
+
+    gpio_init(BUTTON_PIN);
+    gpio_set_dir(BUTTON_PIN, GPIO_IN);
+    gpio_pull_up(BUTTON_PIN);
+
+    if (xTaskCreate(tarea_arranque, "Arranque", PILA_TAREA, NULL, PRIO_ARRANQUE, NULL) != pdPASS) {
+        while (true) { tight_loop_contents(); }   // sin heap ni para arrancar
+    }
+
     vTaskStartScheduler();   // no regresa si todo va bien
 
-    printf("ERROR: vTaskStartScheduler() retorno.\n");
     while (true) { tight_loop_contents(); }
 }

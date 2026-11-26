@@ -1,0 +1,182 @@
+
+=== Monitoreo multitarea con FreeRTOS V11.1.0+ ===
+Tick rate: 1000 Hz | prioridades 0..4 | LED GP15 | boton GP13
+Mutex del serial: activo | pausa entre lineas de Task 4: 0 ms
+
+Mutex serial:     OK
+Mutex datos:      OK
+Semaforo binario: OK
+Task 1 Indicador   (prio 1,  500 ms): OK
+Task 2 Monitoreo   (prio 2, 1000 ms): OK
+Task 3 Eventos     (prio 3, boton):   OK
+Task 4 Diagnostico (prio 1, 3000 ms): OK
+Iniciando tareas...
+
+[Task 2: Monitoreo] muestra 1 |  10 km/h | 1100 rpm | 22 C | 12.58 V
+[Task 1: LED on] tick = 502
+[Task 4: Diagnostico] ======== tick 502 ========
+[Task 4: Diagnostico] sensores: muestra 1, 10 km/h, 1100 rpm, 22 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 2752 B | pila libre min (palabras) T1 401, T2 393, T3 468, T4 466
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 1002
+[Task 2: Monitoreo] muestra 2 |  20 km/h | 1400 rpm | 24 C | 12.56 V
+[Task 1: LED on] tick = 1502
+[Task 1: LED off] tick = 2002
+[Task 2: Monitoreo] muestra 3 |  30 km/h | 1700 rpm | 26 C | 12.54 V
+[Task 1: LED on] tick = 2502
+[Task 1: LED off] tick = 3002
+[Task 2: Monitoreo] muestra 4 |  40 km/h | 2000 rpm | 28 C | 12.52 V
+[Task 1: LED on] tick = 3502
+[Task 4: Diagnostico] ======== tick 3502 ========
+[Task 4: Diagnostico] sensores: muestra 4, 40 km/h, 2000 rpm, 28 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 401, T2 393, T3 468, T4 366
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 4002
+[Task 2: Monitoreo] muestra 5 |  50 km/h | 2300 rpm | 30 C | 12.60 V
+[Task 1: LED on] tick = 4502
+[Task 1: LED off] tick = 5002
+[Task 2: Monitoreo] muestra 6 |  60 km/h | 2600 rpm | 32 C | 12.58 V
+[Task 1: LED on] tick = 5502
+[Task 1: LED off] tick = 6002
+[Task 2: Monitoreo] muestra 7 |  70 km/h | 2900 rpm | 34 C | 12.56 V
+[Task 1: LED on] tick = 6502
+[Task 4: Diagnostico] ======== tick 6502 ========
+[Task 4: Diagnostico] sensores: muestra 7, 70 km/h, 2900 rpm, 34 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 401, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 7002
+[Task 2: Monitoreo] muestra 8 |  80 km/h | 3200 rpm | 36 C | 12.54 V
+[Task 1: LED on] tick = 7502
+[Task 1: LED off] tick = 8002
+[Task 2: Monitoreo] muestra 9 |  90 km/h | 3500 rpm | 38 C | 12.52 V
+[Task 1: LED on] tick = 8502
+[Task 1: LED off] tick = 9002
+[Task 2: Monitoreo] muestra 10 | 100 km/h | 3800 rpm | 40 C | 12.60 V
+[Task 1: LED on] tick = 9502
+[Task 4: Diagnostico] ======== tick 9502 ========
+[Task 4: Diagnostico] sensores: muestra 10, 100 km/h, 3800 rpm, 40 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 401, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 10002
+[Task 2: Monitoreo] muestra 11 | 110 km/h | 4100 rpm | 42 C | 12.58 V
+[Task 1: LED on] tick = 10502
+[Task 1: LED off] tick = 11002
+[Task 2: Monitoreo] muestra 12 | 120 km/h | 4400 rpm | 44 C | 12.56 V
+[Task 1: LED on] tick = 11502
+[Task 1: LED off] tick = 12002
+[Task 2: Monitoreo] muestra 13 | 110 km/h | 4100 rpm | 46 C | 12.54 V
+[Task 4: Diagnostico] ======== tick 12502 ========
+[Task 4: Diagnostico] sensores: muestra 13, 110 km/h, 4100 rpm, 46 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 401, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED on] tick = 12503
+[Task 1: LED off] tick = 13002
+[Task 2: Monitoreo] muestra 14 | 100 km/h | 3800 rpm | 48 C | 12.52 V
+[Task 1: LED on] tick = 13502
+[Task 1: LED off] tick = 14002
+[Task 2: Monitoreo] muestra 15 |  90 km/h | 3500 rpm | 50 C | 12.60 V
+[Task 1: LED on] tick = 14502
+[Task 1: LED off] tick = 15002
+[Task 2: Monitoreo] muestra 16 |  80 km/h | 3200 rpm | 52 C | 12.58 V
+[Task 1: LED on] tick = 15502
+[Task 4: Diagnostico] ======== tick 15502 ========
+[Task 4: Diagnostico] sensores: muestra 16, 80 km/h, 3200 rpm, 52 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 392, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 16002
+[Task 2: Monitoreo] muestra 17 |  70 km/h | 2900 rpm | 54 C | 12.56 V
+[Task 1: LED on] tick = 16502
+[Task 1: LED off] tick = 17002
+[Task 2: Monitoreo] muestra 18 |  60 km/h | 2600 rpm | 56 C | 12.54 V
+[Task 1: LED on] tick = 17502
+[Task 1: LED off] tick = 18002
+[Task 2: Monitoreo] muestra 19 |  50 km/h | 2300 rpm | 58 C | 12.52 V
+[Task 1: LED on] tick = 18502
+[Task 4: Diagnostico] ======== tick 18502 ========
+[Task 4: Diagnostico] sensores: muestra 19, 50 km/h, 2300 rpm, 58 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 392, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 19002
+[Task 2: Monitoreo] muestra 20 |  40 km/h | 2000 rpm | 60 C | 12.60 V
+[Task 1: LED on] tick = 19502
+[Task 1: LED off] tick = 20002
+[Task 2: Monitoreo] muestra 21 |  30 km/h | 1700 rpm | 62 C | 12.58 V
+[Task 1: LED on] tick = 20502
+[Task 1: LED off] tick = 21002
+[Task 2: Monitoreo] muestra 22 |  20 km/h | 1400 rpm | 64 C | 12.56 V
+[Task 1: LED on] tick = 21502
+[Task 4: Diagnostico] ======== tick 21502 ========
+[Task 4: Diagnostico] sensores: muestra 22, 20 km/h, 1400 rpm, 64 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 392, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 22002
+[Task 2: Monitoreo] muestra 23 |  10 km/h | 1100 rpm | 66 C | 12.54 V
+[Task 1: LED on] tick = 22502
+[Task 1: LED off] tick = 23002
+[Task 2: Monitoreo] muestra 24 |   0 km/h |  800 rpm | 68 C | 12.52 V
+[Task 1: LED on] tick = 23502
+[Task 1: LED off] tick = 24002
+[Task 2: Monitoreo] muestra 25 |  10 km/h | 1100 rpm | 70 C | 12.60 V
+[Task 1: LED on] tick = 24502
+[Task 4: Diagnostico] ======== tick 24502 ========
+[Task 4: Diagnostico] sensores: muestra 25, 10 km/h, 1100 rpm, 70 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 392, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 25002
+[Task 2: Monitoreo] muestra 26 |  20 km/h | 1400 rpm | 72 C | 12.58 V
+[Task 1: LED on] tick = 25502
+[Task 1: LED off] tick = 26002
+[Task 2: Monitoreo] muestra 27 |  30 km/h | 1700 rpm | 74 C | 12.56 V
+[Task 1: LED on] tick = 26502
+[Task 1: LED off] tick = 27002
+[Task 2: Monitoreo] muestra 28 |  40 km/h | 2000 rpm | 76 C | 12.54 V
+[Task 1: LED on] tick = 27502
+[Task 4: Diagnostico] ======== tick 27502 ========
+[Task 4: Diagnostico] sensores: muestra 28, 40 km/h, 2000 rpm, 76 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 392, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 28002
+[Task 2: Monitoreo] muestra 29 |  50 km/h | 2300 rpm | 78 C | 12.52 V
+[Task 1: LED on] tick = 28502
+[Task 1: LED off] tick = 29002
+[Task 2: Monitoreo] muestra 30 |  60 km/h | 2600 rpm | 80 C | 12.60 V
+[Task 1: LED on] tick = 29502
+[Task 1: LED off] tick = 30002
+[Task 2: Monitoreo] muestra 31 |  70 km/h | 2900 rpm | 82 C | 12.58 V
+[Task 1: LED on] tick = 30502
+[Task 4: Diagnostico] ======== tick 30502 ========
+[Task 4: Diagnostico] sensores: muestra 31, 70 km/h, 2900 rpm, 82 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 392, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 31002
+[Task 2: Monitoreo] muestra 32 |  80 km/h | 3200 rpm | 84 C | 12.56 V
+[Task 1: LED on] tick = 31502
+[Task 1: LED off] tick = 32002
+[Task 2: Monitoreo] muestra 33 |  90 km/h | 3500 rpm | 86 C | 12.54 V
+[Task 1: LED on] tick = 32502
+[Task 1: LED off] tick = 33002
+[Task 2: Monitoreo] muestra 34 | 100 km/h | 3800 rpm | 88 C | 12.52 V
+[Task 1: LED on] tick = 33502
+[Task 4: Diagnostico] ======== tick 33502 ========
+[Task 4: Diagnostico] sensores: muestra 34, 100 km/h, 3800 rpm, 88 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 392, T2 393, T3 468, T4 364
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 34002
+[Task 2: Monitoreo] muestra 35 | 110 km/h | 4100 rpm | 90 C | 12.60 V
+[Task 1: LED on] tick = 34502
+[Task 1: LED off] tick = 35002
+[Task 2: Monitoreo] muestra 36 | 120 km/h | 4400 rpm | 90 C | 12.58 V
+[Task 1: LED on] tick = 35502
+[Task 1: LED off] tick = 36002

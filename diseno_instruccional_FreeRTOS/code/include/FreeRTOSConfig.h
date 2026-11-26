@@ -21,7 +21,7 @@
 #define configSUPPORT_DYNAMIC_ALLOCATION        1
 #define configTOTAL_HEAP_SIZE                   (16 * 1024)  // clase; heap_4
 #define configAPPLICATION_ALLOCATED_HEAP        0
-#define configCHECK_FOR_STACK_OVERFLOW          0
+#define configCHECK_FOR_STACK_OVERFLOW          2       // detecta desbordes de pila; ver vApplicationStackOverflowHook en main.c
 #define configUSE_MALLOC_FAILED_HOOK            0
 
 // ---------- Mutex y semaforos (Partes B y C) ----------
@@ -39,7 +39,9 @@
 #define configUSE_CO_ROUTINES                   0
 #define configMESSAGE_BUFFER_LENGTH_TYPE        size_t
 
-// ---------- Software timers (los usa el SDK internamente) ----------
+// ---------- Software timers ----------
+// Esta practica no crea timers; se dejan habilitados como en la configuracion
+// de ejemplo del SDK (los usa pico_async_context_freertos, p. ej. con Wi-Fi)
 #define configUSE_TIMERS                        1
 #define configTIMER_TASK_PRIORITY               (configMAX_PRIORITIES - 1)
 #define configTIMER_QUEUE_LENGTH                10

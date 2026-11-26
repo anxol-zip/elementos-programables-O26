@@ -75,7 +75,7 @@ Se probó con el commit `4f7299d` del fork (FreeRTOS V11.1.0+) y el Pico SDK 2.3
 1. Abrir [`code/`](code/) en Visual Studio Code con la extensión Raspberry Pi Pico.
 2. Compilar; se genera `build/FreeRTOS_Monitoreo.uf2`.
 3. Cargarlo con **Run Project (USB)** o por BOOTSEL.
-4. Abrir `/dev/ttyACM0` en el Serial Monitor de VS Code o con `screen /dev/ttyACM0 115200`. `main()` espera hasta 5 s a que se abra el puerto antes de imprimir el encabezado.
+4. Abrir `/dev/ttyACM0` en el Serial Monitor de VS Code o con `screen /dev/ttyACM0 115200`. La tarea de arranque espera hasta 10 s a que se abra el puerto antes de imprimir el encabezado.
 
 Para la Pico original: `PICO_BOARD=pico` y `PICO_PLATFORM=rp2040` en `CMakeLists.txt`.
 
@@ -89,11 +89,11 @@ Para la Pico original: `PICO_BOARD=pico` y `PICO_PLATFORM=rp2040` en `CMakeLists
 
 ### Parte A. Scheduling
 
-- Las cuatro tareas se crean con `xTaskCreate()` en `main()`, y se imprime `OK`/`ERROR` por cada una antes de `vTaskStartScheduler()`.
+- `main()` solo crea una **tarea de arranque** (prioridad 4) e inicia el scheduler. Esa tarea espera el monitor serial, imprime el encabezado, crea el Mutex, el semáforo y las cuatro tareas con su `OK`/`ERROR`, y se borra con `vTaskDelete(NULL)`. Se hace así porque antes de `vTaskStartScheduler()` FreeRTOS deja enmascaradas las interrupciones y el USB no se puede conectar: si la espera estuviera en `main()`, el encabezado se imprimiría sin nadie escuchando.
 - Las periódicas usan `xTaskDelayUntil()`: el periodo es fijo aunque imprimir tarde unos milisegundos (no hay deriva, a diferencia de `vTaskDelay()`).
 - Ninguna tarea usa `sleep_ms()` ni esperas activas: toda espera es una llamada del kernel que deja la tarea en **Blocked**.
 - Cada mensaje empieza con el nombre de la tarea (`[Task 1: LED on]`, `[Task 2: Monitoreo]`, …).
-- Pila de 512 palabras (2 KB) por tarea y heap de 16 KB, igual que en `FreeRTOS_TimeDemo`. Task 4 reporta el heap libre y la pila mínima libre de cada tarea (`uxTaskGetStackHighWaterMark`) para comprobar que alcanzan.
+- Pila de 512 palabras (2 KB) por tarea y heap de 16 KB, igual que en `FreeRTOS_TimeDemo`. Task 4 reporta el heap libre y la pila mínima libre de cada tarea (`uxTaskGetStackHighWaterMark`) para comprobar que alcanzan. Además, `configCHECK_FOR_STACK_OVERFLOW` está en 2: si una tarea se pasa de su pila, el kernel llama a `vApplicationStackOverflowHook`, que detiene todo y deja el LED encendido fijo. Se activó después de las corridas de `evidence/`, que se hicieron con la revisión apagada.
 
 ### Parte B. Mutex
 
@@ -111,9 +111,9 @@ Para la Pico original: `PICO_BOARD=pico` y `PICO_PLATFORM=rp2040` en `CMakeLists
 - Task 3 imprime el tick en que se presionó el botón, el tick en que se atendió y la latencia. Task 4 reporta el estado de Task 3 con `eTaskGetState()`: entre eventos debe salir `Blocked`.
 - La ISR cuenta como **perdido** un evento si el semáforo ya estaba en 1: un semáforo binario no acumula. Como Task 3 tiene la prioridad más alta y la ISR pide el cambio de contexto, se espera que el contador quede en 0.
 
-## 6. Salida esperada
+## 6. Salida en la placa
 
-Esta salida está deducida del código, no copiada del monitor; se reemplaza por las capturas reales en [§8](#8-evidencias).
+Salida real del monitor serial en la Pico 2 W (2026-11-25), sin pulsar el botón. Los ticks no empiezan en 0 porque las tareas se crean cuando se abre el monitor serial.
 
 ```text
 === Monitoreo multitarea con FreeRTOS V11.1.0+ ===
@@ -127,60 +127,79 @@ Task 1 Indicador   (prio 1,  500 ms): OK
 Task 2 Monitoreo   (prio 2, 1000 ms): OK
 Task 3 Eventos     (prio 3, boton):   OK
 Task 4 Diagnostico (prio 1, 3000 ms): OK
-Iniciando scheduler...
+Iniciando tareas...
 
 [Task 2: Monitoreo] muestra 1 |  10 km/h | 1100 rpm | 22 C | 12.58 V
-[Task 1: LED on] tick = 0
-[Task 4: Diagnostico] ======== tick 0 ========
+[Task 1: LED on] tick = 702
+[Task 4: Diagnostico] ======== tick 702 ========
+[Task 4: Diagnostico] sensores: muestra 1, 10 km/h, 1100 rpm, 22 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 2752 B | pila libre min (palabras) T1 401, T2 393, T3 456, T4 468
+[Task 4: Diagnostico] ======== fin ========
+[Task 1: LED off] tick = 1202
+[Task 2: Monitoreo] muestra 2 |  20 km/h | 1400 rpm | 24 C | 12.56 V
+[Task 1: LED on] tick = 1702
 ...
-[Task 3: Evento] boton #1 atendido | presionado en tick 4211, atendido en tick 4211 (latencia 0 ms)
+[Task 2: Monitoreo] muestra 4 |  40 km/h | 2000 rpm | 28 C | 12.52 V
+[Task 1: LED on] tick = 3702
+[Task 4: Diagnostico] ======== tick 3702 ========
+[Task 4: Diagnostico] sensores: muestra 4, 40 km/h, 2000 rpm, 28 C
+[Task 4: Diagnostico] eventos: boton 0, atendidos 0, perdidos 0 | Task 3: Blocked
+[Task 4: Diagnostico] heap libre 4912 B | pila libre min (palabras) T1 401, T2 393, T3 456, T4 364
+[Task 4: Diagnostico] ======== fin ========
 ```
 
-Al arrancar el scheduler las cuatro tareas están listas. Corre primero Task 3 (prioridad 3), que habilita la interrupción y se bloquea. Luego Task 2 (prioridad 2) y después Task 1 y Task 4 (prioridad 1), por turnos.
+El heap libre sube de 2752 B a 4912 B entre el primer y el segundo reporte: es la memoria de la tarea de arranque, que la tarea idle libera después de que se borra.
+
+Cuando la tarea de arranque se borra, las cuatro tareas están listas. Corre primero Task 3 (prioridad 3), que habilita la interrupción y se bloquea. Luego Task 2 (prioridad 2) y después Task 1 y Task 4 (prioridad 1), por turnos.
 
 ## 7. Pruebas y experimentos
 
 ### Pruebas de validación
 
-| # | Prueba | Cómo se comprueba |
-|---|--------|-------------------|
-| 1 | Las tareas se crean y el scheduler inicia | Encabezado con `OK` en los tres objetos y las cuatro tareas, seguido de `Iniciando scheduler...` |
-| 2 | Las tareas periódicas respetan su periodo | El `tick` de Task 1 avanza de 500 en 500 y las muestras de Task 2 y los reportes de Task 4 avanzan cada 1000 y cada 3000 ticks |
-| 3 | Prioridades | En los ticks múltiplos de 3000 despiertan Task 1, 2 y 4 a la vez: Task 2 imprime primero |
-| 4 | Acceso protegido al serial | El reporte de Task 4 siempre sale en cinco líneas seguidas, sin mensajes intercalados |
-| 5 | Atención de eventos | Cada pulsación produce un `[Task 3: Evento]`; en Task 4, `boton` = `atendidos` y `perdidos` = 0 |
-| 6 | Task 3 bloqueada entre eventos | Task 4 reporta `Task 3: Blocked` |
+| # | Prueba | Cómo se comprueba | Resultado en la placa |
+|---|--------|-------------------|-----------------------|
+| 1 | Las tareas se crean y el scheduler inicia | Encabezado con `OK` en los tres objetos y las cuatro tareas, seguido de `Iniciando tareas...` | ✅ 7 `OK` en las 8 corridas |
+| 2 | Las tareas periódicas respetan su periodo | El `tick` de Task 1 avanza de 500 en 500 y las muestras de Task 2 y los reportes de Task 4 avanzan cada 1000 y cada 3000 ticks | ✅ Task 1 siempre a 500 ticks; muestras 1 a 73 sin saltos |
+| 3 | Prioridades | Cada 3000 ticks despiertan Task 1, 2 y 4 a la vez (el tick que muestra el reporte de Task 4): Task 2 imprime primero | ✅ 25 de 25 reportes |
+| 4 | Acceso protegido al serial | El reporte de Task 4 siempre sale en cinco líneas seguidas, sin mensajes intercalados | ✅ 25 de 25 completos |
+| 5 | Atención de eventos | Cada pulsación produce un `[Task 3: Evento]`; en Task 4, `boton` = `atendidos` y `perdidos` = 0 | ✅ 18 pulsaciones, 18 atendidas, 0 perdidas, latencia 0 ms |
+| 6 | Task 3 bloqueada entre eventos | Task 4 reporta `Task 3: Blocked` | ✅ en todos los reportes |
 
 ### Experimentos
 
 Se cambian los dos parámetros al inicio de `main.c` y se recompila:
 
-| Experimento | `USAR_MUTEX` | `PAUSA_ENTRE_LINEAS_MS` | Qué se espera observar |
-|-------------|:------------:|:-----------------------:|------------------------|
-| Normal | 1 | 0 | Reportes de Task 4 completos |
-| Condición de carrera | 0 | 100 | Mensajes de Task 1 y Task 2 **dentro** del reporte de Task 4 |
-| Mutex retenido demasiado | 1 | 100 | El reporte sale completo, pero los mensajes de Task 1 y Task 2 se retrasan hasta 400 ms, porque esas tareas quedan bloqueadas esperando el Mutex. El LED sigue parpadeando a tiempo, porque Task 1 lo invierte antes de pedir el Mutex. Por eso la sección crítica debe ser corta |
-| Prioridades invertidas | 1 | 0 | Con `PRIO_INDICADOR 2` y `PRIO_MONITOREO 1`, en los ticks que coinciden Task 1 imprime antes que Task 2 |
+| Experimento | `USAR_MUTEX` | `PAUSA_ENTRE_LINEAS_MS` | Qué se espera observar | Resultado en la placa |
+|-------------|:------------:|:-----------------------:|------------------------|-----------------------|
+| Normal | 1 | 0 | Reportes de Task 4 completos | ✅ 25 de 25 completos |
+| Condición de carrera | 0 | 300 | Mensajes de Task 1 y Task 2 **dentro** del reporte de Task 4 | ✅ 26 de 26 mezclados |
+| Mutex retenido demasiado | 1 | 300 | El reporte sale completo, pero Task 1 imprime hasta 700 ms tarde y Task 2 unos 200 ms, porque quedan bloqueadas esperando el Mutex. Hasta el LED se atrasa: mientras Task 1 espera el Mutex no puede hacer su siguiente cambio, que sale 200 ms tarde. Por eso la sección crítica debe ser corta | ✅ 16 de 16 completos; Task 1 imprimió 200 y 700 ms tarde |
+| Prioridades invertidas | 1 | 0 | Con `PRIO_INDICADOR 2` y `PRIO_MONITOREO 1`, en los ticks que coinciden Task 1 imprime antes que Task 2 | ✅ 11 de 11 reportes. Además, con Task 2 y Task 4 en la misma prioridad, 10 de 11 reportes mostraron la muestra anterior |
 
-`PAUSA_ENTRE_LINEAS_MS` solo existe para agrandar la ventana de la condición de carrera: sin pausa, los cinco `printf` tardan microsegundos y la mezcla casi nunca se alcanza a ver, aunque el riesgo sigue ahí.
+`PAUSA_ENTRE_LINEAS_MS` solo existe para agrandar la ventana de la condición de carrera: sin pausa, los cinco `printf` tardan microsegundos y la mezcla casi nunca se alcanza a ver, aunque el riesgo sigue ahí. La pausa tiene que ser de 300 ms: el reporte empieza en el mismo tick en que despiertan Task 1 y Task 2, y la siguiente activación de Task 1 llega 500 ms después. Con 100 ms el reporte dura 400 ms y termina antes, así que nunca se mezcla (se probó en la placa). Con 300 ms dura 1.2 s y le caen encima Task 1 a los 500 ms y Task 1 y Task 2 a los 1000 ms.
 
 ## 8. Evidencias
 
-> [!NOTE]
-> Pendiente: capturas del monitor serial y video de máximo 3 minutos en la placa.
+Capturas tomadas de la grabación de pantalla y logs completos del monitor serial (`screen -L`), una corrida por archivo. Corridas del 2026-11-25 en la Pico 2 W.
 
-| Evidencia | Archivo |
-|-----------|---------|
-| Arranque: creación de tareas, Mutex y semáforo | `evidence/serial_arranque.png` |
-| Ejecución periódica de las cuatro tareas | `evidence/serial_tareas.png` |
-| Reporte de Task 4 completo (con Mutex) | `evidence/serial_mutex.png` |
-| Reporte mezclado (experimento sin Mutex) | `evidence/serial_sin_mutex.png` |
-| Atención de varios eventos del botón | `evidence/serial_eventos.png` |
-| Video demostrativo | [enlace] |
+| Evidencia | Captura | Log |
+|-----------|---------|-----|
+| Arranque: creación de tareas, Mutex y semáforo | [`serial_arranque.png`](evidence/serial_arranque.png) | [`log_normal.txt`](evidence/log_normal.txt) |
+| Ejecución periódica de las cuatro tareas | [`serial_tareas.png`](evidence/serial_tareas.png) | [`log_normal.txt`](evidence/log_normal.txt) |
+| Reporte de Task 4 completo (con Mutex) | [`serial_mutex.png`](evidence/serial_mutex.png) | [`log_normal.txt`](evidence/log_normal.txt) |
+| Reporte mezclado (experimento sin Mutex) | [`serial_sin_mutex.png`](evidence/serial_sin_mutex.png) | [`log_sin_mutex.txt`](evidence/log_sin_mutex.txt) |
+| Atención de varios eventos del botón | [`serial_eventos.png`](evidence/serial_eventos.png) | [`log_boton.txt`](evidence/log_boton.txt), [`log_boton2.txt`](evidence/log_boton2.txt) |
+| Mutex retenido demasiado | — | [`log_mutex_lento.txt`](evidence/log_mutex_lento.txt) |
+| Prioridades invertidas | — | [`log_prio_invertida.txt`](evidence/log_prio_invertida.txt) |
+| Corrida larga de 6 min: 120 reportes completos, 26 pulsaciones atendidas, 0 perdidas | — | [`log_demo.txt`](evidence/log_demo.txt) |
+| Video demostrativo | Pendiente: [enlace] | — |
 
 ## 9. Observaciones y ajustes
 
 - El documento pide la Pico RP2040 o la Pico 2 W; se usó la Pico 2 W, y el `CMakeLists.txt` también compila para RP2040.
 - El kernel oficial de FreeRTOS no trae port para RP2350, así que se usa el fork de Raspberry Pi.
 - El botón se cambió a pull-up con el botón a GND por la errata RP2350-E9 que apareció en la Práctica 3.
-- El antirrebote revisa la estabilidad de la línea en los dos flancos para no contar el rebote al soltar el botón.
+- El antirrebote revisa la estabilidad de la línea en los dos flancos para no contar el rebote al soltar el botón. En la placa contó dos pulsaciones separadas por 87 ms.
+- La espera del monitor serial y el encabezado viven en una tarea de arranque y no en `main()`: antes de `vTaskStartScheduler()` las interrupciones están enmascaradas y el USB no se conecta (ver §5).
+- La pausa del experimento sin Mutex es de 300 ms porque con 100 ms el reporte nunca se mezcla (ver §7).
