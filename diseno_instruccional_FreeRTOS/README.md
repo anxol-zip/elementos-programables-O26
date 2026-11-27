@@ -183,17 +183,17 @@ Se cambian los dos parámetros al inicio de `main.c` y se recompila:
 
 Capturas tomadas de la grabación de pantalla y logs completos del monitor serial (`screen -L`), una corrida por archivo. Corridas del 2026-11-25 en la Pico 2 W.
 
-| Evidencia | Captura | Log |
-|-----------|---------|-----|
-| Arranque: creación de tareas, Mutex y semáforo | [`serial_arranque.png`](evidence/serial_arranque.png) | [`log_normal.txt`](evidence/log_normal.txt) |
-| Ejecución periódica de las cuatro tareas | [`serial_tareas.png`](evidence/serial_tareas.png) | [`log_normal.txt`](evidence/log_normal.txt) |
-| Reporte de Task 4 completo (con Mutex) | [`serial_mutex.png`](evidence/serial_mutex.png) | [`log_normal.txt`](evidence/log_normal.txt) |
-| Reporte mezclado (experimento sin Mutex) | [`serial_sin_mutex.png`](evidence/serial_sin_mutex.png) | [`log_sin_mutex.txt`](evidence/log_sin_mutex.txt) |
-| Atención de varios eventos del botón | [`serial_eventos.png`](evidence/serial_eventos.png) | [`log_boton.txt`](evidence/log_boton.txt), [`log_boton2.txt`](evidence/log_boton2.txt) |
-| Mutex retenido demasiado | — | [`log_mutex_lento.txt`](evidence/log_mutex_lento.txt) |
-| Prioridades invertidas | — | [`log_prio_invertida.txt`](evidence/log_prio_invertida.txt) |
-| Corrida larga de 6 min: 120 reportes completos, 26 pulsaciones atendidas, 0 perdidas | — | [`log_demo.txt`](evidence/log_demo.txt) |
-| Video demostrativo | Pendiente: [enlace] | — |
+| Evidencia                                                                            | Captura                                                      | Log                                                                                    |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Arranque: creación de tareas, Mutex y semáforo                                       | [`serial_arranque.png`](evidence/serial_arranque.png)        | [`log_normal.txt`](evidence/log_normal.txt)                                            |
+| Ejecución periódica de las cuatro tareas                                             | [`serial_tareas.png`](evidence/serial_tareas.png)            | [`log_normal.txt`](evidence/log_normal.txt)                                            |
+| Reporte de Task 4 completo (con Mutex)                                               | [`serial_mutex.png`](evidence/serial_mutex.png)              | [`log_normal.txt`](evidence/log_normal.txt)                                            |
+| Reporte mezclado (experimento sin Mutex)                                             | [`serial_sin_mutex.png`](evidence/serial_sin_mutex.png)      | [`log_sin_mutex.txt`](evidence/log_sin_mutex.txt)                                      |
+| Atención de varios eventos del botón                                                 | [`serial_eventos.png`](evidence/serial_eventos.png)          | [`log_boton.txt`](evidence/log_boton.txt), [`log_boton2.txt`](evidence/log_boton2.txt) |
+| Mutex retenido demasiado                                                             | —                                                            | [`log_mutex_lento.txt`](evidence/log_mutex_lento.txt)                                  |
+| Prioridades invertidas                                                               | —                                                            | [`log_prio_invertida.txt`](evidence/log_prio_invertida.txt)                            |
+| Corrida larga de 6 min: 120 reportes completos, 26 pulsaciones atendidas, 0 perdidas | —                                                            | [`log_demo.txt`](evidence/log_demo.txt)                                                |
+| Video demostrativo                                                                   | [https://youtu.be/jbel4Kh7EGY](https://youtu.be/jbel4Kh7EGY) | —                                                                                      |
 
 ## 9. Observaciones y ajustes
 
